@@ -4,7 +4,7 @@
 |---|---|
 | 文書の版 | 0.4（DRAFT） |
 | 発行日 | 2026-11-25 |
-| 対象プロトコル | S-LiNK 2.0（Protocol ID `0x02`、`version_minor` 0） |
+| 対象プロトコル | S-LiNK 2.0（Protocol ID `0x02`、`version_minor` 1） |
 | 対応する機能表 | 版 0.4 |
 
 ## 1 適用範囲
@@ -83,7 +83,7 @@ USB-MIDI の転送形式と MIDI メッセージの構文には、次の版を�
 | チャンネルディスクリプター | `CAPABILITY` のレスポンスに含まれる、1 チャンネル分の情報。長さは `descriptor_bytes` が示す。USB のディスクリプターとは別物 |
 | リクエスト | ホストがデバイスへ送るメッセージ |
 | レスポンス | デバイスがホストへ返すメッセージ。`ERROR` と `PENDING` を含む |
-| 正常レスポンス | リクエストが成功したときのレスポンス。`HELLO` / `MODEL_ID` / `DEVICE_ID` / `FIRMWARE_VERSION` / `CAPABILITY` / `PORT_NAME` / `CHANNEL_STATUS` / `KEEPALIVE` / `READ` / `INPUT_SUBSCRIBE` / `INPUT_UNSUBSCRIBE` は同じコマンド番号で返し、`WRITE` と `PORT_RELEASE` は `ACK` で返す |
+| 正常レスポンス | リクエストが成功したときのレスポンス。`HELLO` / `MODEL_ID` / `DEVICE_ID` / `FIRMWARE_VERSION` / `CAPABILITY` / `PORT_NAME` / `CHANNEL_ELECTRICAL` / `CHANNEL_STATUS` / `KEEPALIVE` / `READ` / `INPUT_SUBSCRIBE` / `INPUT_UNSUBSCRIBE` は同じコマンド番号で返し、`WRITE` と `PORT_RELEASE` は `ACK` で返す |
 
 ここでいう入力・出力は、デバイスを基準にした呼び方です。
 
@@ -141,8 +141,8 @@ F0 00 40 08 02 00 02 01 00 F7
                   ↑  ↑──── ペイロード 2 byte
 payload_length = 2、全長 10 byte
 
-HELLO レスポンス、transaction_id = 1、version_minor = 0、function_table_revision = 1（機能表 0.4）
-F0 00 40 08 02 00 05 01 00 00 01 00 F7
+HELLO レスポンス、transaction_id = 1、version_minor = 1、function_table_revision = 1（機能表 0.4）
+F0 00 40 08 02 00 05 01 00 01 01 00 F7
 payload_length = 5、全長 13 byte
 
 HELLO リクエストの途中に Timing Clock（F8）が入った受信ストリーム
@@ -270,13 +270,14 @@ U42 の 1500   →   5C 0B 00 00 00 00
 | `0x01` | `MODEL_ID` | H→D / D→H | 機種を特定する | 2 / 2 + n | 10 / 10 + n（1 ≤ n ≤ 64） |
 | `0x02` | `DEVICE_ID` | H→D / D→H | 個体を識別する固定 ID を問い合わせる | 2 / 2 + n | 10 / 10 + n（1 ≤ n ≤ 64） |
 | `0x03` | `FIRMWARE_VERSION` | H→D / D→H | ファームウェアの版を問い合わせる | 2 / 2 + n | 10 / 10 + n（1 ≤ n ≤ 64） |
-| `0x04` | `CAPABILITY` | H→D / D→H | デバイスが対応するチャンネルの一覧を問い合わせる | 3 / 5 + 14n | 11 / 13 + 14n（0 ≤ n ≤ 4） |
+| `0x04` | `CAPABILITY` | H→D / D→H | デバイスが対応するチャンネルの一覧を問い合わせる | 3 / 5 + 8n | 11 / 13 + 8n（0 ≤ n ≤ 7） |
 | `0x05` | `PORT_NAME` | H→D / D→H | 割り当て先の名前を問い合わせる | 3 / 3 + 2n | 11 / 11 + 2n（0 ≤ n ≤ 30） |
 | `0x06` | `KEEPALIVE` | H→D / D→H | ホストが動作中であることを伝える | 2 / 2 | 10 / 10 |
 | `0x07` | `ACK` | D→H | リクエストが成功したことを返す | 6 | 14 |
 | `0x08` | `ERROR` | D→H | リクエストが失敗した理由を返す | 7 | 15 |
 | `0x09` | `PENDING` | D→H | 処理中であることと、待つ時間を伝える | 8 | 16 |
 | `0x0A` | `CHANNEL_STATUS` | H→D / D→H | チャンネルの利用状況を問い合わせる | 2 / 5 + s | 10 / 13 + s（s は総数を 3 で割って切り上げた値） |
+| `0x0B` | `CHANNEL_ELECTRICAL` | H→D / D→H | 信号端子の電気特性を問い合わせる | 5 / 6 + e | 13 / 14 + e（e は 5.8.2 の項目の合計、最大 30） |
 | `0x10` | `READ` | H→D / D→H | 値を 1 つ読み取る | 5 / 5 + d | 13 / 13 + d |
 | `0x11` | `INPUT_SUBSCRIBE` | H→D / D→H | 入力チャンネルの状態変化通知を開始する | 11 / 22 | 19 / 30 |
 | `0x12` | `INPUT_UNSUBSCRIBE` | H→D / D→H | 状態変化通知を終了する | 11 / 11 | 19 / 19 |
@@ -286,7 +287,7 @@ U42 の 1500   →   5C 0B 00 00 00 00
 
 長さの単位は byte です。`H→D / D→H` の順に示します。`n` は各行の文字列の符号化前の byte 数またはディスクリプターの個数、`d` は機能の値の符号化後の byte 数（上限 61）です。全長は `F0` と `F7` を含み、System Real Time を含みません。`CAPABILITY` で返す個数の条件は 5.8 に従います。
 
-`HELLO` / `MODEL_ID` / `DEVICE_ID` / `FIRMWARE_VERSION` / `CAPABILITY` / `PORT_NAME` / `CHANNEL_STATUS` / `KEEPALIVE` / `READ` / `INPUT_SUBSCRIBE` / `INPUT_UNSUBSCRIBE` は、リクエストとレスポンスで同じコマンド番号を用います。
+`HELLO` / `MODEL_ID` / `DEVICE_ID` / `FIRMWARE_VERSION` / `CAPABILITY` / `PORT_NAME` / `CHANNEL_ELECTRICAL` / `CHANNEL_STATUS` / `KEEPALIVE` / `READ` / `INPUT_SUBSCRIBE` / `INPUT_UNSUBSCRIBE` は、リクエストとレスポンスで同じコマンド番号を用います。
 方向は、どちらが送ったかで決まります。
 `WRITE` と `PORT_RELEASE` の正常レスポンスは `ACK` です。
 リクエストが失敗したときのレスポンスは `ERROR` です。`INPUT_EVENT` はリクエストへの応答ではありません。
@@ -295,7 +296,7 @@ U42 の 1500   →   5C 0B 00 00 00 00
 
 | 範囲 | 用途 | 割り当て済み | 空き |
 |---|---|---|---|
-| `0x00`–`0x0F` | 接続、機器情報、共通応答 | `0x00`–`0x0A` | `0x0B`–`0x0F` |
+| `0x00`–`0x0F` | 接続、機器情報、共通応答 | `0x00`–`0x0B` | `0x0C`–`0x0F` |
 | `0x10`–`0x1F` | 入力値の読み取りと状態変化通知 | `0x10`–`0x13` | `0x14`–`0x1F` |
 | `0x20`–`0x2F` | 書き込みと割り当て先の操作 | `0x20` `0x21` | `0x22`–`0x2F` |
 | `0x30`–`0x7F` | 予備 | — | 全部 |
@@ -327,7 +328,7 @@ U42 の 1500   →   5C 0B 00 00 00 00
 | off | フィールド名 | 型 | 意味 |
 |---|---|---|---|
 | 7-8 | `transaction_id` | U14 | リクエストの値をそのまま返す |
-| 9 | `version_minor` | U7 | S-LiNK のマイナー版番号。この規格では `0`。プロトコル識別子 `0x02` と組み合わせて S-LiNK 2.0 を示す |
+| 9 | `version_minor` | U7 | S-LiNK のマイナー版番号。この改訂案では `1`。文書 0.3 は `0` |
 | 10-11 | `function_table_revision` | U14 | 機能表の版に対応する整数。版 0.2〜0.4 は 1 |
 
 ホストは探索中の各 MIDI out ポートから、探索全体で異なる `transaction_id` を付けて `HELLO` を送ります。すべての候補 in ポートで応答を待ち、受信元の in ポートと `transaction_id` から out ポートとの組を確定します。探索中・再利用待ちの番号は別の探索に使いません。一つの探索要求に複数の in ポートから応答するなど、組を一意に決められない場合は接続を確定せず、MIDI の複製・合流などの経路を確認します。
@@ -440,7 +441,7 @@ payload_length = 4、全長 12 byte。ASCII なので 41 31 をそのまま送�
 - デバイスは、対応する入力チャンネルと出力チャンネルをレスポンスで返す
 - チャンネルがない機器（`total = 0`）は、`index = 0` のリクエストに対して、チャンネルディスクリプターを含まないレスポンスを返す
 - 固定端子で対応する機能は、外付けセンサーが接続されていなくても宣言する。拡張モジュールを着脱できる機器は、装着中の構成に応じて一覧を変更できる（5.8.1）
-- 1 回に返せるのは `floor((66 − 5) / descriptor_bytes)` チャンネルまで。この版では最大 4 チャンネル
+- 1 回に返せるのは `floor((66 − 5) / descriptor_bytes)` チャンネルまで。この版では最大 7 チャンネル
 
 **リクエスト**
 
@@ -456,7 +457,7 @@ payload_length = 4、全長 12 byte。ASCII なので 41 31 をそのまま送�
 | 7-8 | `transaction_id` | U14 | リクエストの値をそのまま返す |
 | 9 | `total` | U7 | この機器が対応するチャンネルの総数 |
 | 10 | `index` | U7 | このメッセージの先頭が何番目か。リクエストの値をそのまま返す |
-| 11 | `descriptor_bytes` | U7 | チャンネルディスクリプター 1 個の byte 数。この版では 14 |
+| 11 | `descriptor_bytes` | U7 | チャンネルディスクリプター 1 個の byte 数。この版では 8 |
 | 12- | チャンネルディスクリプター | — | `descriptor_bytes` byte ずつ、最大 `floor((66 − 5) / descriptor_bytes)` 個 |
 
 `total` は U7 で表すため、チャンネル数の上限は 127 です。`total = 0` の場合は `index = 0` に限って空のレスポンスを返します。それ以外では、`index` が `total` 以上なら `ERROR(BAD_REQUEST)` を返します。
@@ -465,28 +466,27 @@ payload_length = 4、全長 12 byte。ASCII なので 41 31 をそのまま送�
 
 ホストは、ディスクリプター部分の長さが `descriptor_bytes` の整数倍でない場合や、返された個数が上記の条件を満たさない場合、そのレスポンスを不正として破棄します。
 
-デバイスは予約ビット（`flags` の bit5–6）を 0 にします。ホストは受信した予約ビットを無視します。
+デバイスは予約ビット（`flags` の bit1、bit5–6）を 0 にします。ホストは受信した予約ビットを無視します。
 
 ```
 total = 15 の機器
-  CAPABILITY(index=0)   →  total=15, index=0,  チャンネルディスクリプター 4 個
-  CAPABILITY(index=4)   →  total=15, index=4,  チャンネルディスクリプター 4 個
-  CAPABILITY(index=8)   →  total=15, index=8,  チャンネルディスクリプター 4 個
-  CAPABILITY(index=12)  →  total=15, index=12, チャンネルディスクリプター 3 個
+  CAPABILITY(index=0)   →  total=15, index=0,  チャンネルディスクリプター 7 個
+  CAPABILITY(index=7)   →  total=15, index=7,  チャンネルディスクリプター 7 個
+  CAPABILITY(index=14)  →  total=15, index=14, チャンネルディスクリプター 1 個
 ```
 
-**チャンネルディスクリプター（14 byte）**
+文書 0.3 のディスクリプターは 14 byte です。この版では末尾の電気特性を 5.8.2 に移し、先頭 8 byte を使います。旧版も扱うホストは `HELLO` のマイナー版と `descriptor_bytes` を確認し、対応する形式で解析します。対応していない長さではチャンネルを操作しません。14 byte を前提とするホストは更新が必要です。
+
+**チャンネルディスクリプター（8 byte）**
 
 | off | フィールド名 | 型 | 意味 |
 |---|---|---|---|
 | 0-1 | `function_id` | U14 | 機能の識別子 |
 | 2 | `port` | U7 | チャンネルの割り当て先を表す番号。`0x00`–`0x7E` を割り当てに使う |
-| 3 | `flags` | U7 | bit0 = 0 入力機能 / 1 出力機能。bit1 = 1 のとき `pull_mv` / `pull_ohm` が有効。bit2 = 1 のとき、機能表の説明欄で定める 0 と最大値だけを受け付ける。負の値を持つ機能では bit2 を 1 にしない。bit4–3 は 00 情報なし、01 内蔵、10 外付け、11 予約。bit5–6 予約 |
+| 3 | `flags` | U7 | bit0 = 0 入力機能 / 1 出力機能。bit1 は予約。bit2 = 1 のとき、機能表の説明欄で定める 0 と最大値だけを受け付ける。負の値を持つ機能では bit2 を 1 にしない。bit4–3 は 00 情報なし、01 内蔵、10 外付け、11 予約。bit5–6 予約 |
 | 4 | `bits` | U7 | アナログ・デジタル変換の分解能。範囲 0–28。該当する値がない場合 0 |
 | 5-6 | `reference_mv` | U14 | アナログ・デジタル変換の基準電圧。0–16,383 mV。該当する値がない場合 0 |
 | 7 | `exponent` | S7 | 値 × 10^exponent が物理量。`kind: quantity` 以外は 0 |
-| 8-9 | `pull_mv` | U14 | 外部負荷を接続しないときに端子に現れる電圧。0–16,383 mV。物理端子以外では 0 |
-| 10-13 | `pull_ohm` | U28 | 端子から内部回路側を見たテブナン等価抵抗。単位 Ω。物理端子以外では 0 |
 
 `bits` と `reference_mv` は、`kind: adc` の機能で値を ADC 入力電圧に直すために用います。`adc` は A/D 値（アナログ・デジタル変換で得た値）を表します。分圧回路がある場合も、この式が求めるのは ADC 入力の電圧です。端子側の電圧へ換算するには分圧比が別途必要です。`pull_mv` と `pull_ohm` だけから分圧比は求められません。
 `bits = 0` の場合、この式による電圧換算は行いません。
@@ -525,6 +525,40 @@ bits = 12、reference_mv = 3300 のとき
 1. 接続時はまず `CAPABILITY(index=0)` を送り、次に `CHANNEL_STATUS` で更新番号を取得します。未対応なら通常の手順で一覧を取得します。
 2. 対応機器では `CAPABILITY(index=0)` から全ページを読み、再び `CHANNEL_STATUS` を送ります。前後の番号と各応答の総数が一致したら、一覧に最後の利用状況を適用します。途中で一覧が縮んで index が無効になった場合や、番号・総数が変わった場合は取得をやり直します。変更が続く場合は間隔を空けます。
 3. 観測中は必要な間隔で `CHANNEL_STATUS` を読み、番号や総数が変われば一覧を取り直します。再接続、休止からの復帰、観測の再開時も一覧を取り直します。`DEVICE_RESET` を受けたら手順 1 に戻ります。
+
+### 5.8.2 `CHANNEL_ELECTRICAL`（`0x0B`）
+
+ホストは、指定した機能を使うときの信号端子の電気特性を問い合わせます。入力・出力のどちらにも使えます。デバイスは端子の設定や駆動状態を変えずに応答します。
+
+| off | フィールド名 | 型 | 内容 |
+|---|---|---|---|
+| 7–8 | `transaction_id` | U14 | リクエスト番号 |
+| 9–10 | `function_id` | U14 | 対象の機能 |
+| 11 | `port` | U7 | 対象の割り当て先 |
+| 12 | `field_mask` | U7 | レスポンスのみ。含める項目のビットを 1 にする |
+| 13– | 電気特性 | 下表 | レスポンスのみ。ビット番号の小さい順に格納 |
+
+レスポンスはリクエストの 3 フィールドを同じ値で返します。機器は宣言できる項目だけを載せます。値が 0 でも項目を載せることができます。
+
+| bit | 項目（格納順） | 型 | 意味 |
+|---|---|---|---|
+| 0 | `input_min_mv`, `input_max_mv` | S28 × 2 | 入力として通常使用時に端子に加えてよい電圧の下限・上限（mV） |
+| 1 | `output_min_mv`, `output_max_mv` | S28 × 2 | 通常動作で出力する信号電圧の下限・上限（mV） |
+| 2 | `source_max_ma` | U28 | 端子から負荷に連続して供給できる最大電流（mA） |
+| 3 | `sink_max_ma` | U28 | 負荷から端子に連続して流し込める最大電流（mA） |
+| 4 | `pull_mv`, `pull_ohm` | U14, U28 | 開放時電圧（mV）と等価抵抗（Ω）。使い方は 7.2 |
+| 5–6 | 予約 | — | デバイスは 0 を送る |
+
+電圧範囲は下限、上限の順で、回路の基準電位を 0 mV とします。電流は端子単独の値です。給電ピンの容量、複数端子を同時に使うときの合計上限や負荷条件は機器の説明書に示します。
+
+宣言済みのチャンネルで情報がない場合は `field_mask = 0` の正常応答を返します。未対応コマンドは `UNSUPPORTED_COMMAND`、未宣言の機能・割り当て先は 5.12 に従います。ホストは指定された既知の項目がそろっていることを確認して利用します。
+
+```
+ANALOG_IN (0x0102), port 2, transaction_id = 1
+リクエスト   F0 00 40 08 02 0B 05 01 00 02 02 02 F7
+レスポンス   F0 00 40 08 02 0B 0C 01 00 02 02 02 10 44 13 78 2B 0E 00 F7
+             field_mask = 0x10、開放時 2500 mV、等価抵抗 235000 Ω
+```
 
 ### 5.9 `PORT_NAME`（`0x05`）
 
@@ -623,7 +657,7 @@ WRITE で出力を制御するホスト   500 ms ごとに KEEPALIVE を送る
 | `0x0A` | `CANCELLED` | 受け付けた処理が取り消された |
 | `0x0B` | `CHANNEL_DISABLED` | 宣言済みのチャンネルが別の構成を優先して無効になっている |
 
-`READ`、`WRITE`、`INPUT_SUBSCRIBE` では、`CAPABILITY` に示された `(function_id, port)` を指定します。デバイスがその機能番号をどの `port` にも宣言していない場合は `UNSUPPORTED_FUNCTION_ID`、その機能番号は宣言済みでも指定した組がない場合は `BAD_PORT` を返します。入力機能への `WRITE` と出力機能への `READ` は `BAD_REQUEST` とし、割り当て先の状態は変えません。
+`READ`、`WRITE`、`INPUT_SUBSCRIBE`、`CHANNEL_ELECTRICAL` では、`CAPABILITY` に示された `(function_id, port)` を指定します。デバイスがその機能番号をどの `port` にも宣言していない場合は `UNSUPPORTED_FUNCTION_ID`、その機能番号は宣言済みでも指定した組がない場合は `BAD_PORT` を返します。入力機能への `WRITE` と出力機能への `READ` は `BAD_REQUEST` とし、割り当て先の状態は変えません。
 
 `PORT_NAME` と `PORT_RELEASE` には、`CAPABILITY` に示された `port` を指定します。存在しない `port` には `BAD_PORT` を返します。`0x7F` は割り当て先がないことを示す値で、操作対象の `port` には指定できません。
 
@@ -635,7 +669,7 @@ WRITE で出力を制御するホスト   500 ms ごとに KEEPALIVE を送る
 2. コマンド番号と `transaction_id` を読み取れる未対応コマンドには `UNSUPPORTED_COMMAND` を返す
 3. 対応するコマンドの必須フィールドがないなど、メッセージの形式が不正な場合は `BAD_REQUEST` を返す
 4. 起動後、`CAPABILITY` の `index = 0` に対する正常レスポンスを返す前の `READ` / `WRITE` / `PORT_RELEASE` / `INPUT_SUBSCRIBE` / `CHANNEL_STATUS` には `DEVICE_RESET` を返す
-5. `READ` / `WRITE` / `INPUT_SUBSCRIBE` で未対応の `function_id` が指定された場合は `UNSUPPORTED_FUNCTION_ID` を返す
+5. `READ` / `WRITE` / `INPUT_SUBSCRIBE` / `CHANNEL_ELECTRICAL` で未対応の `function_id` が指定された場合は `UNSUPPORTED_FUNCTION_ID` を返す
 6. 対応する機能またはコマンドに指定された `port` がない場合は `BAD_PORT` を返す
 7. 機能とコマンドの組み合わせ、値の形式または値域が不正な場合は `BAD_REQUEST` を返す
 8. 入力状態・出力状態が合わない操作には `ROLE_CONFLICT` を返す
@@ -851,7 +885,7 @@ WRITE で出力を制御するホスト   500 ms ごとに KEEPALIVE を送る
 HELLO / MODEL_ID / DEVICE_ID        →  同じコマンド番号のレスポンス  または  ERROR
 FIRMWARE_VERSION                    →  同じコマンド番号のレスポンス  または  ERROR
 CAPABILITY / PORT_NAME / KEEPALIVE  →  同じコマンド番号のレスポンス  または  ERROR
-CHANNEL_STATUS                      →  同じコマンド番号のレスポンス  または  ERROR
+CHANNEL_STATUS / CHANNEL_ELECTRICAL →  同じコマンド番号のレスポンス  または  ERROR
 READ                                →  同じコマンド番号のレスポンス  または  ERROR
 INPUT_SUBSCRIBE / INPUT_UNSUBSCRIBE →  同じコマンド番号のレスポンス  または  ERROR
 WRITE / PORT_RELEASE                →  ACK                        または  ERROR
@@ -1064,16 +1098,16 @@ READ(ILLUM,     port 2)   →  50000       ホストが 500 lx と表示する
 ### 7.2 物理端子の電気的性質（`pull_mv` / `pull_ohm`）
 
 端子にプルアップ抵抗・プルダウン抵抗・分圧回路などが接続されていると、読み取り値は外部から加わる電圧と回路の影響を受けます。
-`flags` の bit1 が 1 のとき、`pull_mv` と `pull_ohm` は、そのチャンネルを使うときの開放時電圧とテブナン等価抵抗を表します。
+`CHANNEL_ELECTRICAL` の応答に含まれる `pull_mv` と `pull_ohm` は、そのチャンネルを使うときの開放時電圧とテブナン等価抵抗を表します。
 
 ```
 470 kΩ ずつで 5V を分圧   pull_mv = 2500   pull_ohm = 235000
 3.3 V 電源へ 10 kΩ            pull_mv = 3300   pull_ohm =  10000
 接地（GND）へ 10 kΩ            pull_mv =    0   pull_ohm =  10000
-何も入っていない           flags bit1 = 0
+等価回路を宣言しない       field_mask の bit4 = 0
 ```
 
-`flags` の bit1 が 0 のとき、デバイスは 2 つの欄に 0 を入れ、ホストは 2 つの欄を読み飛ばします。
+`field_mask` の bit4 が 0 の場合、この 2 項目は省略します。
 
 `pull_mv` と `pull_ohm` はチャンネルごとに設定します。同じ物理端子でも、チャンネルごとに有効になる抵抗回路が異なれば値も異なります。
 
@@ -1097,7 +1131,7 @@ READ(ILLUM,     port 2)   →  50000       ホストが 500 lx と表示する
 | `ANALOG_IN` | A/D 値。ホストが解釈する |
 | `ILLUM` など具体的な機能 | 換算済みの値。デバイスが換算する |
 
-ホストは `bits`、`reference_mv`、`pull_mv`、`pull_ohm` を使って `ANALOG_IN` の値を解釈します。
+ホストは `bits` と `reference_mv` を使って `ANALOG_IN` の値を ADC 入力電圧に換算できます。抵抗値を求める用途では、7.2 の条件を満たすときに電気特性も使えます。
 分圧回路を備えた端子では、同じセンサーを接続しても機器によって A/D 値が異なります。
 
 ---
@@ -1216,6 +1250,7 @@ USB のサスペンド、リセット、デタッチをデバイスが検出し�
 | `READ` | ホストが、チャンネルの値を得るために送る | 入力チャンネルを宣言する機器 |
 | `WRITE` `PORT_RELEASE` | ホストが、出力を駆動し、割り当て先を解放するために送る | 出力チャンネルを宣言する機器 |
 | `ACK` | デバイスが、`WRITE` と `PORT_RELEASE` の成功をホストへ伝えるために送る | 出力チャンネルを宣言する機器 |
+| `CHANNEL_ELECTRICAL` | 信号端子の電気特性を問い合わせる | 任意 |
 | `CHANNEL_STATUS` | チャンネルの利用状況を問い合わせる | 可変一覧の機器は必須、固定一覧では任意 |
 | `MODEL_ID` | ホストが、デバイスの機種を知るために送る | 任意 |
 | `DEVICE_ID` | ホストが、デバイスの個体 ID を知るために送る | 任意 |
@@ -1300,4 +1335,4 @@ Web MIDI API の利用可否は、OS、ドライバー、ブラウザーの対�
 | 0.1 | 2026-10-27 | 初版（DRAFT）として公開 |
 | 0.2 | 2026-11-04 | S35 と位置・緯度経度の機能を追加。説明の重複と表現を整理 |
 | 0.3 | 2026-11-15 | 名称の表記を「S-LiNK」に統一。通信仕様と機能表の内容に変更なし |
-| 0.4 | 2026-11-25 | 内蔵・外付けの区分、チャンネルの利用状況の問い合わせ、拡張モジュール着脱時の一覧更新を追加 |
+| 0.4 | 2026-11-25 | 内蔵・外付けの区分、チャンネルの利用状況の問い合わせ、拡張モジュール着脱時の一覧更新を追加。ディスクリプターを 8 byte に変更し、信号端子の電気特性を任意コマンドに移行 |
