@@ -72,7 +72,7 @@
 | `0x0209` | `EFIELD` | 電界 | Electric field | `read` | `quantity` | V/m | value S28 | −1 | −13,421,772.8 – 13,421,772.7 V/m | 0.1 V/m | 測定軸方向の電界。正の向きは機器の説明書が定める |
 | `0x020A` | `MAG` | 磁束密度 | Magnetic flux density | `read` | `quantity` | T | x / y / z S28 | −8 | −1.34217728 – 1.34217727 T | 10 nT | 3 軸の磁束密度。x、y、z の 3 成分に共通の指数を使う |
 | `0x020B` | `FREQ` | 周波数 | Frequency | `read` | `quantity` | Hz | value U28 | −2 | 0 – 2,684,354.55 Hz | 0.01 Hz | 周波数。音の高さや交流の測定に使う |
-| `0x020C` | `GATE_TIME` | 通過時間 | Gate time | `read` | `quantity` | s | duration U28 / count U14 | −6 | 0 – 268.435455 s / 0 – 16,383 | 1 µs | `duration` は、直近に完了した通過測定で、ゲートが遮られてから再び光が通るまでの時間。`count` は電源投入時を 0 とし、ゲートが遮られるたびに 1 増える。16,383 の次は 0 に戻る。指数は `duration` にだけ適用する |
+| `0x020C` | `GATE_TIME` | 通過時間 | Gate time | `read` | `quantity` | s | duration U28 / count U14 | −6 | 0 – 268.435455 s / 0 – 16,383 | 1 µs | `duration` は、ゲートが遮られてから再び光が通るまでの時間。ゲートが接続されていても、電源投入後に一度も通過が完了していなければ `READ` に `ERROR(MEASURE_FAILED)` を返す。以後は直近に完了した通過の時間を返す。`count` は電源投入時を 0 とし、ゲートが遮られるたびに 1 増える。16,383 の次は 0 に戻る。指数は `duration` にだけ適用する |
 
 ## 環境
 
