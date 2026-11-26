@@ -11,9 +11,7 @@
 入力・出力は、デバイスを基準とします。ホストは入力機能の値を読み取り、出力機能に値を書き込みます。
 `access` の `read` は入力機能、`write` は出力機能を表します。
 
-- 機能番号は U14
-- 指数はチャンネルごとに `CAPABILITY` の `exponent` が宣言する
-- この機能表（版 0.4）に対応する `function_table_revision` は 1
+機能番号は U14 です。この機能表（版 0.4）に対応する `function_table_revision` は 1 です。
 
 ```
 機能   63 件（入力 50 / 出力 13）
@@ -23,12 +21,13 @@
 
 ## ※ 指数・値域・分解能
 
-指数（例）・値域・分解能の各欄は参考情報です。値域欄には、`payload` 型で表せる範囲または機能上の範囲を示します。機能として受け付ける範囲は、各機能の説明欄で定めます。ホストは送受信する値を、チャンネルごとの `CAPABILITY` の `exponent` で解釈します。
-同じ `RESIST` でも、mΩ 計は `−5`、MΩ 計は `−1` を宣言します。
+表の ※ 印の 3 列は参考情報です。「値域」には、例示した指数とデータ型で表せる範囲、または機能上の範囲を示します。機能ごとに受け付ける値を制限する場合は、「説明」欄に記載します。
+
+ホストは、デバイスが `CAPABILITY` の `exponent` で宣言した指数を使います。例えば同じ抵抗（`RESIST`）でも、mΩ 計が −5、MΩ 計が −1 を宣言する場合があります。
 
 ## `payload` 列の読み方
 
-この表の `payload` は、`READ` のレスポンスや `WRITE` で扱う値の部分です。符号化後の上限は 61 byte です。メッセージの `payload_length` は、この値に `transaction_id`、`function_id`、`port` の計 5 byte を加えた長さを表します（上限 66 byte）。長さフィールド自体は含めません。
+この表の `payload` は、`READ` のレスポンスや `WRITE` で扱う値の部分です。符号化後の上限は 61 byte です。`READ` の正常レスポンスと `WRITE` のリクエストでは、`payload_length` はこの値の長さに `transaction_id`、`function_id`、`port` の計 5 byte を加えた長さを表します（上限 66 byte）。長さフィールド自体は含めません。
 
 `payload` の読み方、型、指数の適用方法は[規格書 6.3](S-LiNK2.0-規格書.md#63-機能表の項目)を参照してください。
 
@@ -73,7 +72,7 @@
 | `0x0209` | `EFIELD` | 電界 | Electric field | `read` | `quantity` | V/m | value S28 | −1 | ±13,421,772.7 V/m | 0.1 V/m | 測定軸方向の電界。正の向きは機器の説明書が定める |
 | `0x020A` | `MAG` | 磁束密度 | Magnetic flux density | `read` | `quantity` | T | x / y / z S28 | −8 | ±1.34217727 T | 10 nT | 3 軸の磁束密度。x / y / z のすべてに同じ exponent を適用する |
 | `0x020B` | `FREQ` | 周波数 | Frequency | `read` | `quantity` | Hz | value U28 | −2 | 0 – 2,684,354.55 Hz | 0.01 Hz | 周波数。音の高さや交流の測定に使う |
-| `0x020C` | `GATE_TIME` | 通過時間 | Gate time | `read` | `quantity` | s | duration U28 / count U14 | −6 | 0 – 268.435455 s / 0 – 16,383 | 1 µs | 光電ゲートなどで、ゲートが遮られていた時間を測る。READ は最後に終了した測定の duration と累積 count を返す。count は遮られた回数で、exponent を適用しない。電源投入時は 0 とし、遮られるたびに 1 増やす。16,383 の次は 0 に戻る |
+| `0x020C` | `GATE_TIME` | 通過時間 | Gate time | `read` | `quantity` | s | duration U28 / count U14 | −6 | 0 – 268.435455 s / 0 – 16,383 | 1 µs | `duration` は直近の測定でゲートが遮られていた時間。測定が終了したものを返す。`count` は電源投入時を 0 とし、ゲートが遮られるたびに 1 増える。16,383 の次は 0 に戻る。指数は `duration` にだけ適用する |
 
 ## 環境
 
@@ -91,7 +90,7 @@
 | `0x0309` | `O2` | 酸素 | Oxygen | `read` | `quantity` | percent | value U14 | −2 | 0 – 163.83 % | 0.01 % | 酸素の体積分率。燃焼などに伴う酸素濃度の変化を測る |
 | `0x030A` | `PH` | pH | pH | `read` | `quantity` | 1 | value U14 | −2 | 0 – 163.83 | 0.01 | 水溶液の酸性・アルカリ性を表す。滴定や水質管理などに使う |
 | `0x030B` | `ORP` | 酸化還元電位 | Redox potential | `read` | `quantity` | V | value S28 | −4 | ±13,421.7727 V | 0.1 mV | 参照電極を基準とする電位。標準水素電極への換算の要否は機器の説明書が定める |
-| `0x030C` | `DO` | 溶存酸素 | Dissolved oxygen | `read` | `quantity` | mg/L | value U14 | −2 | 0 – 163.83 mg/L | 0.01 mg/L | 水に溶けている酸素の量。水質評価や、生物の呼吸・光合成に伴う変化の把握に使う |
+| `0x030C` | `DO` | 溶存酸素 | Dissolved oxygen | `read` | `quantity` | mg/L | value U14 | −2 | 0 – 163.83 mg/L | 0.01 mg/L | 水に溶けている酸素の質量濃度。水質評価や、生物の呼吸・光合成に伴う変化の把握に使う |
 | `0x030D` | `TURB` | 濁度 | Turbidity | `read` | `quantity` | FNU | value U14 | −1 | 0 – 1,638.3 FNU | 0.1 FNU | 860 nm・90° 散乱で測った濁り（国際標準化機構（ISO）の規格 7027-1）。FNU（ホルマジン比濁単位）で表す。ろ過や川の水の観察に使う |
 | `0x030E` | `EC` | 導電率 | Conductivity | `read` | `quantity` | S/m | value U28 | −4 | 0 – 26,843.5455 S/m | 0.0001 S/m | 電気の通しやすさ（導電率）。25 ℃ 換算かどうかは機器の説明書が定める |
 
@@ -106,12 +105,12 @@
 | `0x0404` | `GYRO` | 角速度 | Angular rate | `read` | `quantity` | deg/s | x / y / z S28 | −2 | ±1,342,177.27 deg/s | 0.01 deg/s | 3 軸の角速度。x / y / z のすべてに同じ exponent を適用する。回転運動やロボットの姿勢に使う |
 | `0x0405` | `ANG_ACCEL` | 角加速度 | Angular acceleration | `read` | `quantity` | deg/s2 | x / y / z S28 | −1 | ±13,421,772.7 deg/s² | 0.1 deg/s² | 3 軸の角加速度。x / y / z のすべてに同じ exponent を適用する。回転速度の変化や、回転運動の解析に使う |
 | `0x0406` | `FORCE` | 力 | Force | `read` | `quantity` | N | value S28 | −3 | ±134,217.727 N | 1 mN | 力。符号つき。ばねの伸び、浮力、摩擦力などの測定に使う |
-| `0x0407` | `TORQUE` | トルク | Torque | `read` | `quantity` | N·m | value S28 | −4 | ±13,421.7727 N·m | 0.1 mN·m | 回転させる力。回転体のつり合いや慣性モーメントの評価に使う |
+| `0x0407` | `TORQUE` | トルク | Torque | `read` | `quantity` | N·m | value S28 | −4 | ±13,421.7727 N·m | 0.1 mN·m | 回転軸まわりの力のモーメント。回転体のつり合いや慣性モーメントの評価に使う |
 | `0x0408` | `STRAIN` | ひずみ | Strain | `read` | `quantity` | 1 | value S28 | −7 | ±13.4217727 | 0.0000001 | ひずみ（ΔL/L）。材料の弾性や変形の評価に使う |
 | `0x0409` | `MASS` | 質量 | Mass | `read` | `quantity` | kg | value S28 | −6 | ±134.217727 kg | 1 mg | 質量。符号つき。反応や溶解に伴う質量変化の測定に使う |
-| `0x040A` | `ENCODER` | 回転量 | Rotation | `read` | `quantity` | deg | value S28 | −1 | ±13,421,772.7 deg | 0.1 deg | 軸の回転量。電源投入時を 0 とする累積量。負で逆回転 |
-| `0x040B` | `POSITION` | 位置 | Position | `read` | `quantity` | mm | x / y / z S28 | 0 | 各軸 −134,217,728 – 134,217,727 mm | 1 mm | 原点からの位置。同じ測定結果の x / y / z を一組で返し、すべてに同じ exponent を適用する。原点と各軸の正の向きは機器の説明書が定める。2 次元の機器では z を 0 とする |
-| `0x040C` | `GEO_POSITION` | 緯度・経度 | Geographic position | `read` | `quantity` | deg | latitude / longitude S35 | −7 | 緯度 −90 – 90 deg / 経度 −180 – 180 deg | 0.0000001 deg | [WGS 84](#引用規格) による緯度・経度。同じ測位結果の latitude（緯度）と longitude（経度）を一組で返し、両方に同じ exponent を適用する。緯度は −90〜90 度、経度は −180〜180 度とし、北緯・東経を正、南緯・西経を負とする。exponent は −7 以上とする。未測位などで有効な位置が得られないときは ERROR(MEASURE_FAILED) を返す |
+| `0x040A` | `ENCODER` | 回転量 | Rotation | `read` | `quantity` | deg | value S28 | −1 | ±13,421,772.7 deg | 0.1 deg | 軸の回転量。電源投入時を 0 とし、正方向の回転で増え、逆方向の回転で減る |
+| `0x040B` | `POSITION` | 位置 | Position | `read` | `quantity` | mm | x / y / z S28 | 0 | 各軸 −134,217,728 – 134,217,727 mm | 1 mm | 原点からの位置を x、y、z の順に返す。3 成分は同じ測定結果で、指数も共通。2 次元の機器は z を 0 とする。原点と各軸の正の向きは機器の説明書に示す |
+| `0x040C` | `GEO_POSITION` | 緯度・経度 | Geographic position | `read` | `quantity` | deg | latitude / longitude S35 | −7 | 緯度 −90 – 90 deg / 経度 −180 – 180 deg | 0.0000001 deg | [WGS 84](#引用規格) による緯度・経度。同じ測位結果を緯度（−90〜90 度）、経度（−180〜180 度）の順に返す。北緯・東経を正、南緯・西経を負とする。両方に共通の指数（−7 以上）を使う。未測位などで有効な位置が得られないときは `ERROR(MEASURE_FAILED)` を返す |
 
 ## 検知・操作・生体
 
@@ -132,19 +131,19 @@
 | `0x1001` | `SERVO` | サーボモーター | Servo motor | `write` | `quantity` | deg | angle U14 | −1 | 0 – 180 deg | 0.1 deg | サーボモーターの軸を指定した角度（0〜180 度）に動かす |
 | `0x1002` | `VOLT_OUT` | 電圧を出す | Voltage output | `write` | `quantity` | V | value S28 | −3 | ±134,217.727 V | 1 mV | 指定した電圧を出す。計装の 0–10 V や D/A 変換に使う |
 | `0x1003` | `RELAY` | 制御スイッチ（リレー） | Relay | `write` | `boolean` | — | value U7 | 0 | 0 / 1 | — | 接点を開閉する |
-| `0x1004` | `MOTOR` | モーター | Motor | `write` | `quantity` | percent | value S28 | −2 | −100 – 100 % | 0.01 % | 出力を −100〜100 % で駆動する。負で逆転 |
+| `0x1004` | `MOTOR` | モーター | Motor | `write` | `quantity` | percent | value S28 | −2 | −100 – 100 % | 0.01 % | モーターの出力を −100〜100 % で指定する。負の値で逆転する |
 | `0x1005` | `PUMP` | ポンプ | Pump | `write` | `quantity` | percent | value U14 | −2 | 0 – 100 % | 0.01 % | 出力を 0〜100 % で駆動する |
 | `0x1006` | `FAN` | 送風 | Fan | `write` | `quantity` | percent | value U14 | −2 | 0 – 100 % | 0.01 % | 出力を 0〜100 % で駆動する |
 | `0x1007` | `VIBRATOR` | 振動 | Vibration | `write` | `quantity` | percent | value U14 | −2 | 0 – 100 % | 0.01 % | 出力を 0〜100 % で駆動する |
 | `0x1008` | `ELECTROMAG` | 電磁石 | Electromagnet | `write` | `quantity` | percent | value U14 | −2 | 0 – 100 % | 0.01 % | 出力を 0〜100 % で駆動する |
 | `0x1009` | `SOLENOID` | 押し出し | Solenoid | `write` | `boolean` | — | value U7 | 0 | 0 / 1 | — | 0 = 戻す、1 = 押す |
-| `0x100A` | `STEPPER` | ステッピングモーター | Stepper | `write` | `quantity` | deg | angle S28 / speed U14 | −1 | 角度 ±13,421,772.7 deg / 速度 0 – 16,383 deg/s | 0.1 deg | 目標角度と、その位置まで移動する速度。原点は電源投入時の位置。PORT_RELEASE でそのときの位置が新しい原点になる。speed は deg/s の整数で、exponent は適用しない。0 はデバイスの既定の速さ |
+| `0x100A` | `STEPPER` | ステッピングモーター | Stepper | `write` | `quantity` | deg | angle S28 / speed U14 | −1 | 角度 ±13,421,772.7 deg / 速度 0 – 16,383 deg/s | 0.1 deg | `angle` は原点からの目標角度。電源投入時の位置を原点とし、`PORT_RELEASE` で解放した位置を新しい原点とする。`speed` は目標までの移動速度（deg/s の整数）。指数は角度にだけ適用する。`speed` が 0 のときは機器の既定速度を使う |
 | `0x100B` | `RGB` | フルカラー LED | RGB LED | `write` | `color` | — | index U14 / r / g / b U7 | 0 | index 0 – 16,383、各成分 0 – 127 | 1 | `index` 番目の LED の赤（R）・緑（G）・青（B）を指定する。各成分は 7 bit で、127 が最大値。0–255 の RGB 値を使う場合は、各成分を 1 bit 右へずらす（255 → 127）。LED 数以上の `index` には `ERROR(BAD_REQUEST)` を返す |
 | `0x100C` | `HEATER` | 加熱・冷却 | Heater / cooler | `write` | `quantity` | percent | value S28 | −2 | −100 – 100 % | 0.01 % | 出力を −100〜100 % で駆動する。負の値はペルチェ素子による冷却を表す |
 
 ## `boolean` の値の意味
 
-| `function_id` | 0 | 1 |
+| 機能番号と識別子 | 0 | 1 |
 |---|---|---|
 | `0x0100 DIGITAL_IN / 0x0101 DIGITAL_IN_PU` | Low | High |
 | `0x0500 BUTTON` | 離している | 押している |
