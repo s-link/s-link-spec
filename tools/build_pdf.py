@@ -101,6 +101,13 @@ def markdown(text: str, function_table: bool = False) -> str:
             significant = [child for child in children if child.content or child.type in ('strong_open', 'strong_close')]
             if significant and significant[0].type == 'strong_open' and significant[-1].type == 'strong_close':
                 token.attrSet('class', 'minor-title')
+        if token.type == 'table_open' and not function_table:
+            # The first header identifies the requirements and bit-definition tables.
+            first_header = tokens[i + 4].content
+            if first_header == '#':
+                token.attrSet('class', 'requirements')
+            elif first_header == 'ビット':
+                token.attrSet('class', 'bit-definitions')
         if token.type == 'table_open' and function_table:
             count = 0
             for child in tokens[i + 1:]:
