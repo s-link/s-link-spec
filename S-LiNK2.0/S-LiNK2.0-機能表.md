@@ -105,7 +105,7 @@
 | `0x0500` | `BUTTON` | ボタン | Button | `read` | `boolean` | — | value U7 | 0 | 0 / 1 | — | ボタンが押されているか。負論理の配線でも 1 が「押している」 |
 | `0x0501` | `POT` | つまみの位置 | Potentiometer | `read` | `quantity` | percent | value U14 | −2 | 0 – 100 % | 0.01 % | つまみの位置。一方の端が 0 %、もう一方の端が 100 % |
 | `0x0502` | `PIR` | 人の検知 | Passive infrared motion detection | `read` | `boolean` | — | value U7 | 0 | 0 / 1 | — | 焦電センサーが動きを検知していれば 1、検知していなければ 0 |
-| `0x0503` | `PROXIMITY` | 近接 | Proximity | `read` | `boolean` | — | value U7 | 0 | 0 / 1 | — | 物体に触れずに、その有無を検出する。自動ドアなどに使う |
+| `0x0503` | `PROXIMITY` | 近接 | Proximity | `read` | `boolean` | — | value U7 | 0 | 0 / 1 | — | 物体を非接触で検知する。物体があれば 1、なければ 0 |
 | `0x0504` | `MAGNET_NEAR` | 磁気近接 | Magnet proximity | `read` | `boolean` | — | value U7 | 0 | 0 / 1 | — | 磁石が近いことを検知する。リードスイッチを使った開閉検出や、磁石の性質の観察に使う |
 | `0x0505` | `HEART` | 心拍 | Heart rate | `read` | `quantity` | bpm | value U14 | 0 | 0 – 16,383 bpm | 1 bpm | 心拍数 |
 
@@ -128,6 +128,8 @@
 | `0x100C` | `HEATER` | 加熱・冷却 | Heater / cooler | `write` | `quantity` | percent | value S28 | −2 | −100 – 100 % | 0.01 % | 出力を −100〜100 % で駆動する。負の値はペルチェ素子による冷却を表す |
 
 ## `boolean` の値の意味
+
+`PIR`、`PROXIMITY`、`MAGNET_NEAR` は、検知すると High になるセンサーでも Low になるセンサーでも、デバイスが検知ありを 1、検知なしを 0 として返します。`READ` の応答と `INPUT_EVENT` の通知で同じ値を使います。
 
 | 機能番号と識別子 | 0 | 1 |
 |---|---|---|
