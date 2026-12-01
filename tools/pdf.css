@@ -25,6 +25,8 @@ thead { display: table-header-group; }
 tr { break-inside: avoid; }
 th, td { border: .6px solid #999; padding: 3px 5px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 th { background: #ededed; font-weight: 700; }
+.requirements :is(th, td):not(:nth-child(3)),
+.bit-definitions :is(th, td):first-child { white-space: nowrap; }
 .functions table { font-size: 7.8pt; }
 .functions .function-list { font-size: 8pt; table-layout: fixed; }
 .function-list th, .function-list td { padding: 3px 4px; overflow-wrap: normal; }

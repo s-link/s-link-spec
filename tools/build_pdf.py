@@ -101,6 +101,13 @@ def markdown(text: str, function_table: bool = False) -> str:
             significant = [child for child in children if child.content or child.type in ('strong_open', 'strong_close')]
             if significant and significant[0].type == 'strong_open' and significant[-1].type == 'strong_close':
                 token.attrSet('class', 'minor-title')
+        if token.type == 'table_open' and not function_table:
+            # The first header identifies the requirements and bit-definition tables.
+            first_header = tokens[i + 4].content
+            if first_header == '#':
+                token.attrSet('class', 'requirements')
+            elif first_header == 'ビット':
+                token.attrSet('class', 'bit-definitions')
         if token.type == 'table_open' and function_table:
             count = 0
             for child in tokens[i + 1:]:
@@ -126,6 +133,15 @@ def markdown(text: str, function_table: bool = False) -> str:
         return f'href="{html.escape(target, quote=True)}"'
 
     rendered = re.sub(r'href="([^"]+)"', link, rendered)
+    # Keep short wire type names together, including in narrow table columns.
+    wire_type = re.compile(r'\b(?:U7|S7|U14|U28|S28|S35|U42|ASCII|TEXT)\b')
+
+    def protect_types(cell: re.Match) -> str:
+        return re.sub(r'(?<=>)[^<>]+(?=<)',
+                      lambda text: wire_type.sub(r'<span class="nobr">\g<0></span>', text[0]),
+                      cell[0])
+
+    rendered = re.sub(r'<td>.*?</td>', protect_types, rendered, flags=re.S)
     if function_table:
         def row(match: re.Match) -> str:
             index = 0
