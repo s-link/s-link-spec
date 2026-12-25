@@ -7,7 +7,7 @@ A guide for AI agents working with S-LiNK 2.0 from this repository. English foll
 
 ### このリポジトリにあるもの
 
-S-LiNK 2.0 は、ホスト（PC やタブレットのソフトウェア）が、教育用の計測制御機器のセンサー値を読み、出力を動かすための通信規格です。このリポジトリは規格の文書だけを置いています。ライブラリやファームウェアはありません。
+S-LiNK 2.0 は、ホスト（PC やタブレットのソフトウェア）が、教育用の計測制御機器のセンサー値を読み、出力を動かすための通信規格です。このリポジトリは規格の文書だけを置いています。ライブラリやファームウェアは、別のリポジトリにあります。
 
 | ファイル | 内容 | 位置づけ |
 |---|---|---|
@@ -29,6 +29,14 @@ S-LiNK 2.0 は、ホスト（PC やタブレットのソフトウェア）が、
 - 1 台のデバイスを同時に操作するホストは 1 つです。複数のホストの調停は定めていません。
 - ホストが 2 秒間リクエストを送らないと、デバイスは出力を解放します。出力を保つホストは、1 秒以内ごとにリクエストを送ります。
 - 文書と機能表は CC0 1.0 です。ロゴと認証のマークは対象外です（`README.md`）。
+
+### すでにあるライブラリ
+
+ホスト側を JavaScript で作るなら、メッセージの組み立てを自分で書く前に、次のライブラリが使えるかを見てください。
+
+- [s-link/s-link-js](https://github.com/s-link/s-link-js)：ブラウザーから Web MIDI で S-LiNK 2.0 の機器を読み書きするライブラリです。ライセンスは Apache License 2.0 です（この規格書の CC0 とは別です）。
+
+ライブラリは、規格書より前の版を対象にしていることがあります。対象の版は、ライブラリの README で確かめてください。ライブラリのふるまいと規格書が食いちがう場合は、規格書に従います。デバイス側のファームウェアや、ほかの言語のホストを作る場合は、下の順番で規格書を読んでください。
 
 ### 実装するときの読む順番
 
@@ -79,7 +87,7 @@ S-LiNK 2.0 は、ホスト（PC やタブレットのソフトウェア）が、
 
 ### What is in this repository
 
-S-LiNK 2.0 is a communication standard that lets a host (software on a PC or tablet) read sensor values from, and drive outputs on, educational measurement and control devices. This repository holds the specification documents only. It contains no library or firmware.
+S-LiNK 2.0 is a communication standard that lets a host (software on a PC or tablet) read sensor values from, and drive outputs on, educational measurement and control devices. This repository holds the specification documents only. Libraries and firmware live in separate repositories.
 
 | File | Contents | Status |
 |---|---|---|
@@ -101,6 +109,14 @@ Decide from these facts.
 - One host operates a device at a time. Arbitration between hosts is not defined.
 - A device releases its outputs when the host sends no request for 2 seconds. A host that keeps an output active sends a request at least once per second.
 - The documents and the function table are CC0 1.0. The logo and certification marks are not covered (`README.md`).
+
+### Existing library
+
+If you are writing a host in JavaScript, check whether this library fits before you build messages by hand.
+
+- [s-link/s-link-js](https://github.com/s-link/s-link-js): a library that reads and writes S-LiNK 2.0 devices from a browser over Web MIDI. It is licensed under the Apache License 2.0 (separate from the CC0 of this specification).
+
+A library may target an earlier version of the specification. Check its README for the version it targets. Where the library's behaviour and the specification differ, follow the specification. For device firmware, or a host in another language, read the specification in the order below.
 
 ### Reading order for implementers
 
