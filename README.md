@@ -18,6 +18,8 @@ S-LiNKは、教育用フィジカルコンピューティングにおいて、�
 | [S-LiNK 2.0 規格書](S-LiNK2.0/S-LiNK2.0-規格書.md) | S-LiNKの通信部分を実装するための仕様 |
 | [S-LiNK 2.0 機能表](S-LiNK2.0/S-LiNK2.0-機能表.md) | 各機能の番号、単位、データ形式、動作 |
 | [規格書・機能表 DRAFT PDF](S-LiNK2.0/S-LiNK2.0-規格書・機能表.pdf) | 2文書をまとめた閲覧用PDF。生成元の版を記載 |
+| [テストベクタ](S-LiNK2.0/test-vectors.json) | 符号化とやりとりのバイト列の例（参考）。実装の確認に使えます |
+| [AGENTS.md](AGENTS.md) | AIエージェント向けの案内（読む順番、まちがえやすい点、確認の方法） |
 
 ### S-LiNK対応について
 
@@ -60,6 +62,8 @@ Current document revision: **0.5 (DRAFT, 2026-12-24)**. See [Releases](https://g
 | [S-LiNK 2.0 Specification](S-LiNK2.0/S-LiNK2.0-規格書.md) | Protocol specification for implementing S-LiNK communications |
 | [S-LiNK 2.0 Function Table](S-LiNK2.0/S-LiNK2.0-機能表.md) | Function identifiers, units, data formats, and behavior |
 | [Specification and Function Table, DRAFT PDF](S-LiNK2.0/S-LiNK2.0-規格書・機能表.pdf) | Both documents combined for reading. The source revision is noted inside |
+| [Test vectors](S-LiNK2.0/test-vectors.json) | Example byte sequences for encodings and exchanges (informative), for checking an implementation |
+| [AGENTS.md](AGENTS.md) | Guide for AI agents: reading order, common mistakes, and how to check an implementation |
 
 ### What S-LiNK compatibility means
 
