@@ -21,6 +21,14 @@ S-LiNKは、教育用フィジカルコンピューティングにおいて、�
 | [テストベクタ](S-LiNK2.0/test-vectors.json) | 符号化とやりとりのバイト列の例（参考）。実装の確認に使えます |
 | [AGENTS.md](AGENTS.md) | AIエージェント向けの案内（読む順番、まちがえやすい点、確認の方法） |
 
+### ライブラリ
+
+| リポジトリ | 内容 | ライセンス |
+|---|---|---|
+| [s-link/s-link-js](https://github.com/s-link/s-link-js) | ホスト側のJavaScriptライブラリ。ブラウザーからWeb MIDIでS-LiNK 2.0の機器を読み書きします | Apache License 2.0 |
+
+ライブラリが対象とする文書の版は、各リポジトリのREADMEに記載します。
+
 ### S-LiNK対応について
 
 S-LiNK対応は、実装された機能について共通の通信仕様に従うことを意味します。すべてのS-LiNK対応ソフトウェアが、すべての対応デバイスで動作することを保証するものではありません。ソフトウェアや教材の提供者は、対応するデバイスを指定できます。
@@ -29,7 +37,7 @@ S-LiNK対応は、実装された機能について共通の通信仕様に従�
 
 このリポジトリの内容（規格書、機能表、PDF）は、[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/deed.ja)で公開します。商用・非商用を問わず、複製・改変・再配布できます。出典表示は義務ではありませんが、歓迎します。詳しくは[LICENSE](LICENSE)をご覧ください。
 
-S-LiNKを利用するライブラリ（JavaScript、Pythonなど）は、このリポジトリとは別に公開します。それぞれのライセンスは、各リポジトリに記載します。
+S-LiNKを利用するライブラリ（JavaScript、Pythonなど）は、このリポジトリとは別に公開します（上の「ライブラリ」）。それぞれのライセンスは、各リポジトリに記載します。
 
 CC0は、商標権および特許権を許諾の対象としていません。
 
@@ -65,6 +73,14 @@ Current document revision: **0.5 (DRAFT, 2026-12-24)**. See [Releases](https://g
 | [Test vectors](S-LiNK2.0/test-vectors.json) | Example byte sequences for encodings and exchanges (informative), for checking an implementation |
 | [AGENTS.md](AGENTS.md) | Guide for AI agents: reading order, common mistakes, and how to check an implementation |
 
+### Libraries
+
+| Repository | Description | License |
+|---|---|---|
+| [s-link/s-link-js](https://github.com/s-link/s-link-js) | Host-side JavaScript library. Reads and writes S-LiNK 2.0 devices from a browser over Web MIDI | Apache License 2.0 |
+
+Each repository's README states which document version the library targets.
+
 ### What S-LiNK compatibility means
 
 S-LiNK compatibility means following the common communication specification for the functions implemented by a device. It does **not** guarantee that every S-LiNK-compatible application will work with every S-LiNK-compatible device. Software and educational content providers may specify which devices they support.
@@ -73,7 +89,7 @@ S-LiNK compatibility means following the common communication specification for 
 
 The contents of this repository (the specification, the function table, and the PDF) are published under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Copying, modification, and redistribution are permitted, including for commercial purposes. Attribution is appreciated but not required. See [LICENSE](LICENSE) for details.
 
-Libraries that use S-LiNK (JavaScript, Python, and others) are published in separate repositories. Each repository states its own license.
+Libraries that use S-LiNK (JavaScript, Python, and others) are published in separate repositories (see "Libraries" above). Each repository states its own license.
 
 CC0 does not grant trademark or patent rights.
 
