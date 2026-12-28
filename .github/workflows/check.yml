@@ -1,0 +1,21 @@
+# 表記の統一と、テストベクタが JSON として読めるかの確認。
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 名称の表記は「S-LiNK」（「S-LINK」「S-Link」が無いこと）
+        run: |
+          if grep -n -e 'S-LINK' -e 'S-Link' README.md CONTRIBUTING.md AGENTS.md S-LiNK2.0/*.md; then
+            echo '「S-LiNK」以外の表記があります。'
+            exit 1
+          fi
+      - name: テストベクタが JSON として読める
+        run: node -e "JSON.parse(require('fs').readFileSync('S-LiNK2.0/test-vectors.json', 'utf8'))"
