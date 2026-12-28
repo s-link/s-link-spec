@@ -11,7 +11,7 @@ S-LiNKは、教育用フィジカルコンピューティングにおいて、�
 
 ### 公開資料
 
-現在の文書の版: **0.5（DRAFT、2026-12-24）**。版の一覧は[Releases](https://github.com/s-link/s-link-spec/releases)をご覧ください。
+現在の文書の版: **0.6（DRAFT、2026-12-29）**。版の一覧は[Releases](https://github.com/s-link/s-link-spec/releases)をご覧ください。
 
 | ファイル | 内容 |
 |---|---|
@@ -63,7 +63,7 @@ S-LiNK is a communication standard intended to connect educational physical-comp
 
 ### Published documents
 
-Current document revision: **0.5 (DRAFT, 2026-12-24)**. See [Releases](https://github.com/s-link/s-link-spec/releases) for all revisions.
+Current document revision: **0.6 (DRAFT, 2026-12-29)**. See [Releases](https://github.com/s-link/s-link-spec/releases) for all revisions.
 
 | File | Description |
 |---|---|
