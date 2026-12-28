@@ -723,7 +723,9 @@ PORT_NAME(port 0x06)   →  明るさ
 | 12 | `port` | U7 | リクエストの割り当て先の番号。この欄がない場合や、値を受信できなかった場合は `0x7F` |
 | 13 | `error_code` | U7 | 失敗の理由 |
 
-例えば、`READ` の機能番号（2 byte）を受信した直後に `F7` が届き、`port` が欠けていた場合、デバイスは `ERROR(BAD_REQUEST)` に受信した機能番号と `port = 0x7F` を入れます。機能番号も 1 byte しか届いていなければ、`function_id` は `0x3FFF` です。
+例えば、`payload_length` は実際の長さと一致しているが、`READ` の機能番号（2 byte）の直後に `F7` が届き、`port` が欠けていた場合、デバイスは `ERROR(BAD_REQUEST)` に受信した機能番号と `port = 0x7F` を入れます。機能番号も 1 byte しか届いていなければ、`function_id` は `0x3FFF` です。
+
+`payload_length` が実際の長さと一致しないなど、長さが不正なメッセージ（5.14.1）に返す `ERROR(BAD_REQUEST)` では、受信した byte の内容にかかわらず、`function_id` は `0x3FFF`、`port` は `0x7F` とします。
 
 `ERROR(UNSUPPORTED_COMMAND)` を返す場合、デバイスはそのリクエストのペイロードを解釈しません。`function_id` は `0x3FFF`、`port` は `0x7F` とします。
 
@@ -754,6 +756,8 @@ PORT_NAME(port 0x06)   →  明るさ
 - Manufacturer ID が `00 40 08` で、Protocol ID が `0x02` である。
 - 受信したコマンドがリクエストである。
 - 実際に受信した 2 byte（`off 7` と `off 8`）から `transaction_id` を読み取れる。
+
+この `ERROR` の `request_command` には、受信したコマンド番号を入れます。`function_id` は `0x3FFF`、`port` は `0x7F` とします。長さが不正なメッセージでは、その後ろのフィールドの位置を信頼できないので、デバイスは `transaction_id` より後ろの byte を解釈しません。
 
 条件を一つでも満たさない場合、デバイスは応答しません。応答の有無にかかわらず、出力と通知登録の状態は変えず、通信途絶の監視時間も更新しません。
 
@@ -791,6 +795,12 @@ System Real Time 以外のステータスが `F7` より先に現れた場合、
 `PORT_NAME` と `PORT_RELEASE` には、`CAPABILITY` に示された `port` を指定します。存在しない `port` には `BAD_PORT` を返します。`0x7F` は割り当て先がないことを示す値で、操作対象の `port` には指定できません。
 
 `WRITE` の値の形式と値域は、機能番号と割り当て先の両方を確認してから判定します。
+
+**定義より長いリクエスト**
+
+共通ヘッダーと長さが正しく、対応するコマンドの必須フィールドがそろっているリクエストでは、定義されたフィールドの後ろに byte が続いていても、デバイスは `BAD_REQUEST` にしません。定義されたフィールドだけを読み、後ろの byte は読み飛ばして、通常どおり処理します。例えば、ペイロードが 6 byte の `READ` は、先頭の 5 byte（`transaction_id`、`function_id`、`port`）で処理します。
+
+`WRITE` は例外です。`port` の後ろはすべて値として扱うので、値の長さが機能表の定義と異なる場合は、長くても短くても `ERROR(BAD_REQUEST)` を返します（6.3）。
 
 **処理が混み合っている場合と、測定できない場合**
 
